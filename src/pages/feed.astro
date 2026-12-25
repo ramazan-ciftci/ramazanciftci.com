@@ -7,7 +7,7 @@ const posts = (await getPosts()).slice(0, 5);
 const feedUrl = new URL('/rss.xml', Astro.site).href;
 ---
 
-<Base title="RSS feed" description={`Follow ${SITE.title} with an RSS reader.`}>
+<Base title="RSS feed" noindex description={`Follow ${SITE.title} with an RSS reader.`}>
   <div class="mx-auto max-w-3xl px-5 pt-14">
     <p class="mono text-sm text-muted"><span class="text-accent">$</span> rss --follow</p>
     <h1 class="mt-2 text-4xl font-bold tracking-tight">RSS feed</h1>

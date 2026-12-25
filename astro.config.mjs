@@ -4,8 +4,33 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
-// Set SITE_URL at build time: SITE_URL=https://blog.example.com npm run build
-const site = process.env.SITE_URL ?? 'https://example.com';
+// SITE_URL decides every canonical URL, the sitemap and the RSS feed, so a production build must never
+// guess it: `npm run build` fails unless SITE_URL is set to a real https origin.
+// Dev and preview fall back to localhost.
+const isBuild = process.argv.includes('build');
+const rawSite = process.env.SITE_URL;
+
+if (isBuild) {
+  if (!rawSite) {
+    throw new Error(
+      'SITE_URL is required for builds, e.g. SITE_URL=https://ramazanciftci.com npm run build',
+    );
+  }
+  let url;
+  try {
+    url = new URL(rawSite);
+  } catch {
+    throw new Error(`SITE_URL is not a valid URL: "${rawSite}"`);
+  }
+  const placeholder = /(^|\.)example\.(com|org|net)$/.test(url.hostname);
+  if (url.protocol !== 'https:' || placeholder || url.pathname !== '/' || url.search || url.hash) {
+    throw new Error(
+      `SITE_URL must be a bare https origin on a real domain (got "${rawSite}"), e.g. https://ramazanciftci.com`,
+    );
+  }
+}
+
+const site = rawSite ?? 'http://localhost:4321';
 
 export default defineConfig({
   site,

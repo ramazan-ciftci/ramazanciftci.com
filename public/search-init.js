@@ -19,5 +19,9 @@
     },
   });
   var input = el.querySelector('input');
-  if (input) input.focus();
+  if (input) {
+    // Pagefind labels the field only with a title attribute; give it a real accessible name.
+    input.setAttribute('aria-label', 'Search posts');
+    input.focus();
+  }
 })();

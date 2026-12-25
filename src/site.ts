@@ -14,7 +14,7 @@ export const SITE = {
     { href: '/about', label: 'about' },
   ],
   // Fill these in and they appear on the home page, about page and in structured data.
-  // e.g. github: 'https://github.com/<user>', linkedin: 'https://www.linkedin.com/in/<user>', email: '<address>'
+  // email: your professional address, e.g. 'name@yourdomain.com'. Leave empty to hide it everywhere.
   links: {
     github: 'https://github.com/ramazan-ciftci',
     linkedin: 'https://www.linkedin.com/in/ramazan-ciftci/',
@@ -22,6 +22,15 @@ export const SITE = {
   },
   focus: ['PostgreSQL', 'Distributed Systems', 'HA / DR', 'Performance Engineering', 'Automation'],
 } as const;
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+if (SITE.links.email && !EMAIL_RE.test(SITE.links.email)) {
+  throw new Error(`SITE.links.email is not a valid email address: "${SITE.links.email}"`);
+}
+for (const key of ['github', 'linkedin'] as const) {
+  const v = SITE.links[key];
+  if (v && !v.startsWith('https://')) throw new Error(`SITE.links.${key} must be an https URL`);
+}
 
 /** Contact links that are actually configured. */
 export function contactLinks() {

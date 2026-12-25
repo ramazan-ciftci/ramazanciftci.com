@@ -11,6 +11,7 @@ export async function getStaticPaths() {
     params: { id: project.id },
     props: {
       project,
+      others: projects.filter((p) => p.id !== project.id),
       prev: projects[i - 1],
       next: projects[i + 1],
       // Internal linking: posts that share a topic with this project.
@@ -21,7 +22,7 @@ export async function getStaticPaths() {
   }));
 }
 
-const { project, prev, next, related } = Astro.props;
+const { project, others, prev, next, related } = Astro.props;
 const { Content, headings } = await render(project);
 const { title, summary, date, updated, evidence, topics } = project.data;
 const toc = headings.filter((h) => h.depth === 2);
@@ -37,6 +38,14 @@ const url = new URL(`/projects/${project.id}`, Astro.site).href;
   tags={topics}
   progress
   schema={[{
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Projects', item: new URL('/projects', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: title, item: url },
+    ],
+  }, {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
     headline: title,
@@ -84,6 +93,22 @@ const url = new URL(`/projects/${project.id}`, Astro.site).href;
             <h2 class="mono mb-4 text-sm text-muted"><span class="text-accent">$</span> grep -r {topics[0]} writing/</h2>
             <ul class="space-y-2">
               {related.map((p) => <li><a class="hover:text-accent" href={`/blog/${p.id}`}>{p.data.title}</a></li>)}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        others.length > 0 && (
+          <section class="mt-12 border-t border-line pt-8" aria-labelledby="others-h">
+            <h2 id="others-h" class="mono mb-4 text-sm text-muted"><span class="text-accent">$</span> ls ../projects</h2>
+            <ul class="space-y-2">
+              {others.map((o) => (
+                <li>
+                  <a class="hover:text-accent" href={`/projects/${o.id}`}>{o.data.title}</a>
+                  <span class="mono ml-2 text-xs text-muted">{o.data.evidence === 'measured' ? 'measured' : 'design write-up'}</span>
+                </li>
+              ))}
             </ul>
           </section>
         )

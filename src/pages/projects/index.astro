@@ -5,6 +5,8 @@ import { SITE } from '../../site';
 import { getProjects } from '../../utils/posts';
 
 const projects = await getProjects();
+const measured = projects.filter((p) => p.data.evidence === 'measured').length;
+const designOnly = projects.length - measured;
 ---
 
 <Base
@@ -27,8 +29,13 @@ const projects = await getProjects();
       trade-offs behind the decisions, the implementation and how to measure the result. Examples are
       anonymized and no numbers are published unless they were measured.
     </p>
-    <div class="mt-10 grid gap-5 md:grid-cols-2">
-      {projects.map((p, i) => <ProjectCard project={p} index={i} />)}
+    <p class="mono mt-6 text-xs text-muted" aria-label="Evidence legend">
+      <span class="rounded border border-accent/60 px-1.5 py-0.5 text-accent">measured results</span> {measured}
+      <span class="mx-2">·</span>
+      <span class="rounded border border-dashed border-line px-1.5 py-0.5">design write-up, no benchmarks</span> {designOnly}
+    </p>
+    <div class="mt-8 grid gap-5 md:grid-cols-2">
+      {projects.map((p, i) => <ProjectCard project={p} index={i} level={2} />)}
     </div>
   </div>
 </Base>

@@ -33,7 +33,9 @@ const {
   schema = [],
 } = Astro.props;
 
-const fullTitle = title ? `${title} · ${SITE.title}` : `${SITE.title} · ${SITE.tagline}`;
+const fullTitle = title ? `${title} · ${SITE.title}` : `${SITE.author} · ${SITE.role}`;
+// The 404 page is served for unknown URLs, so it has no canonical address of its own.
+const isErrorPage = Astro.url.pathname.replace(/\/$/, '') === '/404';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
 const jsonLd =
@@ -61,7 +63,7 @@ const jsonLd =
     <meta name="description" content={description} />
     <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={monoUrl} as="font" type="font/woff2" crossorigin />
-    <link rel="canonical" href={canonical.href} />
+    {!isErrorPage && <link rel="canonical" href={canonical.href} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
@@ -73,7 +75,7 @@ const jsonLd =
     <meta property="og:type" content={type} />
     <meta property="og:title" content={title ?? SITE.title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical.href} />
+    {!isErrorPage && <meta property="og:url" content={canonical.href} />}
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content={new URL('/og-image.png', Astro.site).href} />
     <meta property="og:image:width" content="1200" />
