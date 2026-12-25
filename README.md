@@ -15,6 +15,10 @@ Built with **Astro 7**, **Tailwind CSS 4**, **MDX** and **Pagefind** search. It 
 
 Front matter is validated at build time by `src/content.config.ts`. Posts and projects marked `draft: true` are hidden from production builds.
 
+## Quality gates
+
+`npm run ci` runs the type check, build, output validation and the browser tests. See [docs/engineering.md](docs/engineering.md).
+
 ## Develop
 
 ```bash

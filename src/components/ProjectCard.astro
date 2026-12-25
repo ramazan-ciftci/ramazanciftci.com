@@ -1,18 +1,24 @@
 ---
 import type { Project } from '../utils/posts';
-interface Props { project: Project; index?: number }
-const { project, index = 0 } = Astro.props;
+interface Props { project: Project; index?: number; level?: 2 | 3 }
+const { project, index = 0, level = 3 } = Astro.props;
+const Heading = `h${level}` as 'h2' | 'h3';
 const { title, summary, topics, evidence } = project.data;
 ---
 
-<article class="reveal glow-hover group relative flex flex-col gap-3 rounded-2xl border border-line bg-surface/70 p-6">
+<article
+  class:list={[
+    'reveal glow-hover group relative flex flex-col gap-3 rounded-2xl bg-surface/70 p-6',
+    evidence === 'measured' ? 'border border-accent/60' : 'border border-dashed border-line',
+  ]}
+>
   <div class="flex items-center justify-between font-mono text-xs text-muted">
     <span><span class="text-accent">{String(index + 1).padStart(2, '0')}</span> // project</span>
-    <span>{evidence === 'measured' ? 'measured' : 'design write-up'}</span>
+    <span class:list={['rounded border px-1.5 py-0.5', evidence === 'measured' ? 'border-accent/60 text-accent' : 'border-line']}>{evidence === 'measured' ? 'measured results' : 'design write-up, no benchmarks'}</span>
   </div>
-  <h3 class="text-xl font-semibold tracking-tight">
+  <Heading class="text-xl font-semibold tracking-tight">
     <a href={`/projects/${project.id}`} class="after:absolute after:inset-0 after:content-['']">{title}</a>
-  </h3>
+  </Heading>
   <p class="leading-relaxed text-muted">{summary}</p>
   <ul class="relative z-10 mt-auto flex flex-wrap gap-2 pt-2" aria-label="Topics">
     {topics.map((t) => <li class="chip-mono rounded-md border border-line bg-bg/60 px-2.5 py-0.5 text-muted">{t}</li>)}

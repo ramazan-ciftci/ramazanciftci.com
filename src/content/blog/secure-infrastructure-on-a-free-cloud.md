@@ -1,5 +1,5 @@
 ---
-title: 'Secure infrastructure on a free cloud: the guardrail approach'
+title: 'Guardrails for free-tier cloud infrastructure'
 description: 'A three-layer protection scheme that makes exceeding Always Free limits structurally impossible, and why no single layer is enough.'
 date: 2026-12-23
 tags: ['Infrastructure', 'OpenTofu', 'Security']

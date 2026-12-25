@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Canonical URLs, sitemap and RSS are generated from this. The build fails without it.
+  SITE_URL: https://ramazanciftci.com
+
+jobs:
+  verify:
+    name: Check, build, validate, e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type and template check
+        run: npm run check
+      - name: Build
+        run: npm run build
+      - name: Validate output (metadata, structured data, sitemap, RSS, internal links)
+        run: npm run validate
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+      - name: Smoke, accessibility (axe) and CSP tests
+        run: npm run test:e2e
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  lighthouse:
+    name: Lighthouse CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Lighthouse (assertions in lighthouserc.json)
+        run: npx --yes @lhci/cli@0.14.0 autorun
+      - name: Upload Lighthouse results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: .lighthouseci/
+          retention-days: 7
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fail on critical advisories
+        run: npm audit --audit-level=critical
+      - name: Report high advisories (informational, build-time dependencies)
+        run: npm audit --audit-level=high || echo "::warning::npm audit reports high severity advisories, see docs/engineering.md"

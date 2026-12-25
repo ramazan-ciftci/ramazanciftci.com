@@ -1,5 +1,5 @@
 ---
-title: 'PostgreSQL indexes: reading plans, choosing columns, finding the ones you should drop'
+title: 'PostgreSQL indexes: reading plans and dropping unused ones'
 description: 'How to decide whether an index helps by reading the plan, how column order and partial indexes change the answer, and how to find unused or invalid indexes in production.'
 date: 2026-12-24
 updated: 2026-12-25
