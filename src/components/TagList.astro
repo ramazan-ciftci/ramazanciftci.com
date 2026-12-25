@@ -1,0 +1,29 @@
+---
+import { tagSlug } from '../utils/posts';
+
+interface Props {
+  tags: string[];
+  size?: 'sm' | 'md';
+}
+const { tags, size = 'sm' } = Astro.props;
+---
+
+{
+  tags.length > 0 && (
+    <ul class="flex flex-wrap gap-2" aria-label="Tags">
+      {tags.map((tag) => (
+        <li>
+          <a
+            href={`/tags/${tagSlug(tag)}`}
+            class:list={[
+              'inline-block rounded-md border border-line bg-surface font-mono font-medium text-muted transition-colors hover:border-accent hover:text-accent',
+              size === 'sm' ? 'px-2.5 py-0.5 text-xs' : 'px-3.5 py-1 text-sm',
+            ]}
+          >
+            {tag}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

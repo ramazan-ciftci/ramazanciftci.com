@@ -1,0 +1,17 @@
+---
+import { SITE, contactLinks } from '../site';
+const contacts = contactLinks();
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-24 border-t border-line">
+  <div class="mx-auto flex max-w-5xl flex-col gap-4 px-5 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+    <p>© {year} {SITE.title}.</p>
+    <nav aria-label="Footer" class="flex flex-wrap gap-5">
+      <a href="/projects" class="hover:text-fg">Projects</a>
+      <a href="/feed" class="hover:text-fg">RSS</a>
+      <a href="/sitemap" class="hover:text-fg">Sitemap</a>
+      {contacts.map((c) => <a href={c.href} rel={c.external ? 'me noopener' : undefined} class="hover:text-fg">{c.label}</a>)}
+    </nav>
+  </div>
+</footer>

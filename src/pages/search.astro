@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Search" description="Full-text search across all posts." noindex>
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <div class="mx-auto max-w-3xl px-5 pt-14">
+    <h1 class="mb-8 text-4xl font-bold tracking-tight">Search</h1>
+    <div id="search" class="min-h-40 text-muted"></div>
+  </div>
+  <!-- Pagefind index is generated at build time into dist/pagefind -->
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline src="/search-init.js"></script>
+</Base>

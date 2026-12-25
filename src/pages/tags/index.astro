@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts, countTags, tagSlug } from '../../utils/posts';
+
+const tags = countTags(await getPosts());
+---
+
+<Base title="Topics" description="Browse posts by topic.">
+  <div class="mx-auto max-w-5xl px-5 pt-14">
+    <h1 class="text-4xl font-bold tracking-tight">Topics</h1>
+    <ul class="mt-8 flex flex-wrap gap-3">
+      {
+        tags.map(([tag, count]) => (
+          <li>
+            <a
+              href={`/tags/${tagSlug(tag)}`}
+              class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 transition-colors hover:border-accent hover:text-accent"
+            >
+              {tag}
+              <span class="text-xs text-muted">{count}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>

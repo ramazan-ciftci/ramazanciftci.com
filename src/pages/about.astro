@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, contactLinks } from '../site';
+
+const contacts = contactLinks();
+const areas = [
+  { name: 'PostgreSQL architecture and operations', text: 'Designing, running and upgrading PostgreSQL in production: configuration, replication, backup and recovery.' },
+  { name: 'Distributed database systems', text: 'Sharded and replicated systems, and the trade-offs in consistency, availability and operational complexity that come with them.' },
+  { name: 'High availability and disaster recovery', text: 'Failover design, recovery objectives and regularly testing that they can actually be met.' },
+  { name: 'Performance optimization', text: 'Finding slow queries, reading execution plans, tuning configuration and measuring the effect of every change.' },
+  { name: 'Infrastructure automation', text: 'Ansible and Bash to make routine database operations repeatable, reviewable and safe.' },
+  { name: 'Cloud and platform engineering', text: 'Running databases on cloud infrastructure, including Amazon RDS and EC2, and building the monitoring and alerting around them.' },
+];
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name: SITE.author,
+    jobTitle: SITE.role,
+    url: new URL('/about', Astro.site).href,
+    sameAs: [SITE.links.github, SITE.links.linkedin].filter(Boolean),
+  },
+};
+---
+
+<Base title="About" description={`${SITE.author} is a ${SITE.role} focused on production PostgreSQL, high availability, performance and automation.`} schema={[person]}>
+  <div class="mx-auto max-w-3xl px-5 pt-14">
+    <p class="mono text-sm text-muted"><span class="text-accent">$</span> whoami</p>
+    <h1 class="mt-2 text-4xl font-bold tracking-tight">{SITE.author}</h1>
+    <p class="mono mt-2 text-sm text-accent">{SITE.role}</p>
+
+    <div class="prose mt-8 max-w-none">
+      <p>
+        I work on production-critical database systems, with PostgreSQL as my main focus: its architecture
+        and day-to-day operation, high availability and disaster recovery, and performance. On the platform
+        side I automate infrastructure and database operations and run databases on cloud infrastructure.
+      </p>
+      <p>
+        This site collects case studies and technical notes from that work. Examples are anonymized and I
+        publish numbers only when I have measured them.
+      </p>
+
+      <h2>Focus areas</h2>
+    </div>
+    <dl class="mt-2 space-y-5">
+      {
+        areas.map((a) => (
+          <div class="border-l-2 border-line pl-4 transition-colors hover:border-accent">
+            <dt class="font-semibold">{a.name}</dt>
+            <dd class="mt-1 leading-relaxed text-muted">{a.text}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <div class="prose mt-10 max-w-none">
+      <h2>Background</h2>
+      <p>
+        Beyond PostgreSQL I have worked with Oracle and MySQL / MariaDB, with NoSQL systems (Cassandra,
+        MongoDB), and with time series databases and monitoring stacks (InfluxDB, Timescale, Prometheus,
+        Grafana). That range is useful mostly because it shows where each model is strong and where it
+        hurts.
+      </p>
+      <h2>Read next</h2>
+      <ul>
+        <li><a href="/projects">Engineering projects</a>: case studies with architecture and trade-offs.</li>
+        <li><a href="/blog">Writing</a>: technical notes with production examples.</li>
+      </ul>
+    </div>
+
+    {
+      contacts.length > 0 && (
+        <ul class="mt-10 flex flex-wrap gap-3">
+          {contacts.map((c) => (
+            <li>
+              <a href={c.href} rel={c.external ? 'me noopener' : undefined} class="mono rounded-xl border border-line bg-surface px-5 py-2.5 text-sm transition-colors hover:border-accent hover:text-accent">
+                {c.label} ↗
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</Base>

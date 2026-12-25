@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
+import { getPosts, formatDate } from '../utils/posts';
+
+const posts = (await getPosts()).slice(0, 5);
+const feedUrl = new URL('/rss.xml', Astro.site).href;
+---
+
+<Base title="RSS feed" description={`Follow ${SITE.title} with an RSS reader.`}>
+  <div class="mx-auto max-w-3xl px-5 pt-14">
+    <p class="mono text-sm text-muted"><span class="text-accent">$</span> rss --follow</p>
+    <h1 class="mt-2 text-4xl font-bold tracking-tight">RSS feed</h1>
+    <p class="mt-4 text-lg leading-relaxed text-muted">
+      Get new posts in your feed reader (Feedly, NetNewsWire, Inoreader and similar) without any
+      email or tracking. Paste this address into your reader:
+    </p>
+
+    <div class="mt-6 flex flex-col gap-3 rounded-2xl border border-line bg-surface/70 p-4 sm:flex-row sm:items-center">
+      <code id="feed-url" class="mono min-w-0 flex-1 break-all text-sm">{feedUrl}</code>
+      <button
+        type="button"
+        id="copy-feed"
+        class="mono shrink-0 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-bg transition-opacity hover:opacity-90"
+      >
+        Copy
+      </button>
+    </div>
+    <p class="mt-3 text-sm text-muted">
+      Prefer to look at the raw feed? <a class="text-accent underline underline-offset-4" href="/rss.xml">Open rss.xml</a>.
+    </p>
+
+    <h2 class="mono mt-12 text-sm text-muted"><span class="text-accent">$</span> tail -n 5 feed</h2>
+    <ul class="mt-4 space-y-3">
+      {
+        posts.map((p) => (
+          <li class="rounded-xl border border-line bg-surface/70 p-4">
+            <p class="mono text-xs text-muted">{formatDate(p.data.date)}</p>
+            <a class="font-semibold hover:text-accent" href={`/blog/${p.id}`}>{p.data.title}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>
+
+<script>
+  const btn = document.getElementById('copy-feed');
+  const url = document.getElementById('feed-url')?.textContent?.trim() ?? '';
+  btn?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      btn.textContent = 'Copied';
+    } catch {
+      btn.textContent = 'Select and copy';
+    }
+    setTimeout(() => (btn.textContent = 'Copy'), 1800);
+  });
+</script>

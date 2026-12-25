@@ -1,0 +1,126 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import TagList from '../../components/TagList.astro';
+import { SITE } from '../../site';
+import { getPosts, formatDate, readingTime } from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { id: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+const { title, description, date, updated, tags } = post.data;
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<Base
+  title={title}
+  description={description}
+  type="article"
+  publishedTime={date}
+  modifiedTime={updated}
+  tags={tags}
+  progress
+>
+  <div class="mx-auto grid max-w-5xl gap-12 px-5 pt-14 xl:grid-cols-[minmax(0,44rem)_14rem] xl:justify-between">
+    <article data-pagefind-body class="min-w-0">
+      <header class="mb-10">
+        <TagList tags={tags} size="md" />
+        <h1 class="mt-5 text-3xl font-bold leading-tight tracking-tight sm:text-5xl sm:leading-[1.1]">
+          {title}
+        </h1>
+        <p class="mt-5 text-lg leading-relaxed text-muted">{description}</p>
+        <div class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+          <span>{SITE.author}</span>
+          <span aria-hidden="true">·</span>
+          <time datetime={date.toISOString()}>{formatDate(date)}</time>
+          <span aria-hidden="true">·</span>
+          <span>{readingTime(post.body)} min read</span>
+          {
+            updated && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>
+                  Updated: <time datetime={updated.toISOString()}>{formatDate(updated)}</time>
+                </span>
+              </>
+            )
+          }
+        </div>
+      </header>
+
+      <div class="prose max-w-none prose-img:rounded-xl">
+        <Content />
+      </div>
+
+      <nav aria-label="Post navigation" class="mt-16 grid gap-4 border-t border-line pt-8 sm:grid-cols-2">
+        {
+          older ? (
+            <a href={`/blog/${older.id}`} class="rounded-xl border border-line p-4 transition-colors hover:border-accent">
+              <span class="text-xs text-muted">← Previous</span>
+              <span class="mt-1 block font-medium">{older.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          newer && (
+            <a href={`/blog/${newer.id}`} class="rounded-xl border border-line p-4 text-right transition-colors hover:border-accent">
+              <span class="text-xs text-muted">Next →</span>
+              <span class="mt-1 block font-medium">{newer.data.title}</span>
+            </a>
+          )
+        }
+      </nav>
+    </article>
+
+    {
+      toc.length > 1 && (
+        <aside class="hidden xl:block">
+          <nav aria-label="Table of contents" class="sticky top-24 text-sm">
+            <p class="mb-3 font-semibold">On this page</p>
+            <ul class="space-y-2 border-l border-line">
+              {toc.map((h) => (
+                <li class:list={[h.depth === 3 && 'pl-3']}>
+                  <a
+                    href={`#${h.slug}`}
+                    class="-ml-px block border-l border-transparent pl-3 text-muted transition-colors hover:border-accent hover:text-fg"
+                  >
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+      )
+    }
+  </div>
+</Base>
+
+<script>
+  // Add a "Copy" button to every code block.
+  document.querySelectorAll<HTMLPreElement>('.prose pre').forEach((pre) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy-btn';
+    button.textContent = 'Copy';
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.querySelector('code')?.innerText ?? '');
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Error';
+      }
+      setTimeout(() => (button.textContent = 'Copy'), 1800);
+    });
+    pre.appendChild(button);
+  });
+</script>

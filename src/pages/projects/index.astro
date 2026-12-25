@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { SITE } from '../../site';
+import { getProjects } from '../../utils/posts';
+
+const projects = await getProjects();
+---
+
+<Base
+  title="Engineering projects"
+  description="Case studies on distributed PostgreSQL, high availability, bloat management and database automation."
+  schema={[{
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Engineering projects',
+    url: new URL('/projects', Astro.site).href,
+    author: { '@type': 'Person', name: SITE.author },
+    hasPart: projects.map((p) => ({ '@type': 'TechArticle', headline: p.data.title, url: new URL(`/projects/${p.id}`, Astro.site).href })),
+  }]}
+>
+  <div class="mx-auto max-w-5xl px-5 pt-14">
+    <p class="mono text-sm text-muted"><span class="text-accent">$</span> ls projects/</p>
+    <h1 class="mt-2 text-4xl font-bold tracking-tight">Engineering projects</h1>
+    <p class="mt-4 max-w-2xl text-lg leading-relaxed text-muted">
+      Case studies on running databases in production. Each one covers the problem, the architecture, the
+      trade-offs behind the decisions, the implementation and how to measure the result. Examples are
+      anonymized and no numbers are published unless they were measured.
+    </p>
+    <div class="mt-10 grid gap-5 md:grid-cols-2">
+      {projects.map((p, i) => <ProjectCard project={p} index={i} />)}
+    </div>
+  </div>
+</Base>

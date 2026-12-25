@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import { getPosts, getProjects, countTags, tagSlug } from '../utils/posts';
+
+const posts = await getPosts();
+const projects = await getProjects();
+const tags = countTags(posts);
+const pages = [
+  { href: '/', label: 'Home' },
+  { href: '/projects', label: 'Engineering projects' },
+  { href: '/blog', label: 'Writing' },
+  { href: '/tags', label: 'Topics' },
+  { href: '/about', label: 'About' },
+  { href: '/search', label: 'Search' },
+  { href: '/feed', label: 'RSS feed' },
+];
+---
+
+<Base title="Sitemap" description="All pages of the site.">
+  <div class="mx-auto max-w-3xl px-5 pt-14">
+    <p class="mono text-sm text-muted"><span class="text-accent">$</span> tree site/</p>
+    <h1 class="mt-2 text-4xl font-bold tracking-tight">Sitemap</h1>
+    <p class="mt-4 text-muted">
+      Every page on the site. Search engines read the machine version at
+      <a class="text-accent underline underline-offset-4" href="/sitemap-index.xml">sitemap-index.xml</a>.
+    </p>
+
+    <h2 class="mono mt-10 text-sm text-muted">pages/</h2>
+    <ul class="mt-3 space-y-2">
+      {pages.map((p) => <li><a class="hover:text-accent" href={p.href}>{p.label}</a></li>)}
+    </ul>
+
+    <h2 class="mono mt-10 text-sm text-muted">projects/</h2>
+    <ul class="mt-3 space-y-2">
+      {projects.map((p) => <li><a class="hover:text-accent" href={`/projects/${p.id}`}>{p.data.title}</a></li>)}
+    </ul>
+
+    <h2 class="mono mt-10 text-sm text-muted">posts/</h2>
+    <ul class="mt-3 space-y-2">
+      {posts.map((p) => <li><a class="hover:text-accent" href={`/blog/${p.id}`}>{p.data.title}</a></li>)}
+    </ul>
+
+    <h2 class="mono mt-10 text-sm text-muted">topics/</h2>
+    <ul class="mt-3 flex flex-wrap gap-2">
+      {tags.map(([t]) => <li><a class="chip-mono rounded-md border border-line bg-surface px-3 py-1 hover:border-accent hover:text-accent" href={`/tags/${tagSlug(t)}`}>{t}</a></li>)}
+    </ul>
+  </div>
+</Base>

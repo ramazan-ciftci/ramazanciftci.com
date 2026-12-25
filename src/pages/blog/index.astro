@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts } from '../../utils/posts';
+
+const posts = await getPosts();
+const byYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const year = post.data.date.getUTCFullYear();
+  byYear.set(year, [...(byYear.get(year) ?? []), post]);
+}
+---
+
+<Base title="Posts" description="Archive of all posts.">
+  <div class="mx-auto max-w-5xl px-5 pt-14">
+    <h1 class="text-4xl font-bold tracking-tight">Posts</h1>
+    <p class="mt-3 text-muted">{posts.length} posts, newest first.</p>
+
+    {
+      [...byYear.entries()].map(([year, list]) => (
+        <section class="mt-12">
+          <h2 class="mb-5 font-mono text-sm text-muted">{year}</h2>
+          <div class="grid gap-5 md:grid-cols-2">
+            {list.map((post) => (
+              <PostCard post={post} />
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</Base>
